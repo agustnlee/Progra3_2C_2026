@@ -2,12 +2,16 @@ package com.ajs.tpo;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.time.LocalTime;
+
+
 
 import com.ajs.tpo.model.GrafoUsuarios;
 import com.ajs.tpo.repository.EquipoRepository;
 import com.ajs.tpo.repository.IniciativaRepository;
 import com.ajs.tpo.repository.PublicacionRepository;
 import com.ajs.tpo.repository.UsuarioRepository;
+import com.ajs.tpo.repository.ActividadRepository;
 import com.ajs.tpo.service.CadenasAlternativasService;
 import com.ajs.tpo.service.ConexionService;
 import com.ajs.tpo.service.DijkstraService;
@@ -18,6 +22,7 @@ import com.ajs.tpo.service.IniciativaService;
 import com.ajs.tpo.service.MochilaDinamicaService;
 import com.ajs.tpo.service.PublicacionService;
 import com.ajs.tpo.service.UsuarioService;
+import com.ajs.tpo.service.ActividadService;
 import com.ajs.tpo.ui.*;
 
 // Clase Principal del Sistema Ejecutada por Main.java
@@ -42,7 +47,10 @@ public class App {
         FormacionEquiposService formacionService = new FormacionEquiposService(usuarioRepo);
         CadenasAlternativasService cadenasService = new CadenasAlternativasService(grafo, usuarioRepo);
 
-        cargarDatosDePrueba(usuarioService, pubService, conexionService, iniciativaService);
+        ActividadRepository actividadRepo = new ActividadRepository();
+        ActividadService actividadService = new ActividadService(actividadRepo);
+
+        cargarDatosDePrueba(usuarioService, pubService, conexionService, iniciativaService, actividadService);
 
         Consola consola = new Consola();
         List<ModuloCLI> modulos = List.of(
@@ -51,7 +59,8 @@ public class App {
                 new ConexionesCLI(consola, conexionService, grafo),
                 new DifusionCLI(consola, dijkstraService, floydService, cadenasService),
                 new IniciativasCLI(consola, iniciativaService, mochilaService),
-                new EquiposCLI(consola, formacionService, equipoService)
+                new EquiposCLI(consola, formacionService, equipoService),
+                new ActividadesCLI(consola, actividadService)
         );
         new MenuPrincipal(consola, modulos).iniciar();
     }
@@ -59,7 +68,7 @@ public class App {
 
     
 private static void cargarDatosDePrueba(UsuarioService us, PublicacionService ps,
-                                        ConexionService cs, IniciativaService is) {
+                                        ConexionService cs, IniciativaService is, ActividadService as) {
 
     // Usuarios (ids 1 a 8)
     us.crear("Agustin"); us.crear("Juani"); us.crear("Sofia"); us.crear("Diego");
@@ -103,6 +112,14 @@ private static void cargarDatosDePrueba(UsuarioService us, PublicacionService ps
     is.crear("Feria de empleo", 30, 50);
     is.crear("Taller de diseño", 15, 25);
     is.crear("Hackathon anual", 45, 80);
+    
+    as.crear("Charla de IA",         LocalTime.of(9, 0),  LocalTime.of(11, 0), 40);
+    as.crear("Taller de Git",        LocalTime.of(10, 0), LocalTime.of(12, 0), 50);
+    as.crear("Feria de proyectos",   LocalTime.of(11, 0), LocalTime.of(13, 0), 30); // empieza cuando termina la charla
+    as.crear("Mesa redonda",         LocalTime.of(12, 0), LocalTime.of(14, 0), 60); // empieza cuando termina el taller
+    as.crear("Hackathon relampago",  LocalTime.of(9, 0),  LocalTime.of(14, 0), 100);
+    as.crear("Cafe con egresados",   LocalTime.of(14, 0), LocalTime.of(15, 0), 15);
+
 }
 
 }  
